@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOSPITAL MANAGER TZ — Real-Time Hospital Operations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#081420;--pn:#0E2135;--cd:#123049;--bd:#1E3E5C;--tx:#E7EFF5;--mu:#8FA6BC;--t:#14A69C;--ts:#0F3A3B;--a:#E7A63C;--r:#E1554A;--g:#3FAE7A;--gold:#D4AF37}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,sans-serif}
+.m{font-family:'JetBrains Mono',monospace}.h{font-family:Sora,sans-serif}.w{max-width:1180px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:rgba(8,20,32,.95);border-bottom:1px solid var(--bd);backdrop-filter:blur(8px)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
+.lg{display:flex;gap:10px;align-items:center}.mk{width:36px;height:36px;border:1px solid var(--gold);border-radius:8px;background:var(--cd);display:grid;place-items:center;color:var(--gold);font-weight:700}
+.lg b{display:block;font-size:15px;line-height:1.2}.lg small,.mu,small{color:var(--mu)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.btn,.chip{background:var(--cd);border:1px solid #2A4E70;border-radius:99px;padding:6px 13px;font-size:12px;font-weight:600}
+.chip{background:none;border-color:var(--bd);color:var(--mu);flex:none}.on{background:var(--ts);border-color:var(--t);color:var(--t)}
+.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.sec{padding:26px 0 4px}h2{margin:0;font-size:21px}.sub{margin:3px 0 14px;color:var(--mu)}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px}.c.bd{border-color:var(--r)}
+.big{font-size:28px;font-weight:700}.ok{color:var(--g)}.wn{color:var(--a)}.bad{color:var(--r)}.tl{color:var(--t)}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;background:var(--pn);font-family:'JetBrains Mono',monospace}
+.bar2{height:6px;background:var(--pn);border-radius:9px;margin:8px 0;overflow:hidden}.bar2 i{display:block;height:100%}
+.ban{background:var(--ts);border:1px solid var(--t);border-radius:12px;padding:12px 14px;margin-top:14px}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{padding:9px 12px;text-align:left;border-top:1px solid var(--bd)}th{background:var(--pn);color:var(--mu);border:0}tbody tr:nth-child(odd){background:var(--cd)}
+.bars{display:flex;gap:3px;align-items:flex-end;height:120px}.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:9px;color:var(--mu)}.bars i{width:100%;border-radius:3px 3px 0 0;min-height:2px}
+.li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--bd)}.li:first-child{border:0}
+.box{border:1px solid var(--bd);border-radius:12px;background:var(--pn)}
+input{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;width:100%}
+pre{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:12px;overflow:auto;font-size:11.5px;color:#9fd8d2}
+footer{margin-top:40px;border-top:1px solid var(--bd);background:var(--pn);padding:20px 0;color:var(--mu);font-size:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w"><div class="bar">
+<div class="lg"><div class="mk h">HM</div><div><b class="h">HOSPITAL MANAGER TZ</b><small id="by"></small></div></div>
+<div class="lg"><span class="pill ok" id="lv"></span><button class="btn" id="lang">SW</button></div></div>
+<div class="row" id="st"></div></div></header>
+<main class="w"><div id="dyn"></div><div id="int"></div></main>
+<footer><div class="w" id="ft"></div></footer>
+<script>
+let lg=0,st="all",dp="all",live=false,url="",tok="",tm=null,msg="";
+const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p=s=>{const a=String(s).split("|");return e(a[lg]||a[0])},$=i=>document.getElementById(i);
+const U={by:"A product of Care Strategy LLC|Bidhaa ya Care Strategy LLC",live:"LIVE|MOJA KWA MOJA",
+ k1:"Waiting in OPD|Wanasubiri OPD",k2:"Overloaded doctors|Madaktari waliozidiwa",k3:"Diagnostic queues building|Foleni za vipimo zinaongezeka",k4:"Discharges stuck|Kuruhusiwa kulikokwama",
+ s1:"Where OPD patients are waiting|Wagonjwa wa OPD wanasubiri wapi",s1s:"Live count by stage, with location and average wait.|Idadi ya sasa kwa hatua, eneo na wastani wa kusubiri.",
+ s2:"Doctor & department load|Mzigo wa madaktari na idara",s2s:"Who is overloaded right now.|Nani amezidiwa sasa hivi.",
+ s3:"Lab & Radiology queues|Foleni za Maabara na Radiolojia",s3s:"Queue depth vs target turnaround, and affected patients.|Kina cha foleni dhidi ya muda wa lengo, na wagonjwa walioathirika.",
+ s4:"Discharges stuck, and why|Kuruhusiwa kulikokwama, na sababu",s4s:"Summary, pharmacy clearance, billing approval or insurance.|Muhtasari, kibali cha dawa, malipo au bima.",
+ s5:"Peak hours, busy days & staffing|Saa za msongamano, siku zenye shughuli na wafanyakazi",s5s:"Where the next bottleneck will come from.|Kizuizi kinachofuata kitatoka wapi.",
+ s6:"Expected turnaround time (TAT)|Muda unaotarajiwa wa huduma (TAT)",s6s:"Target vs actual across clinical and discharge steps.|Lengo dhidi ya hali halisi kwenye hatua za kliniki na kuruhusiwa.",
+ s7:"Live queue monitoring|Ufuatiliaji wa foleni moja kwa moja",s7s:"Every patient, status and owner, by department.|Kila mgonjwa, hali na anayehusika, kwa idara.",
+ s8:"The Seven Core Flows of Healthcare|Mtiririko Saba Muhimu wa Huduma ya Afya",s8s:"Efficiency, safety and a seamless patient experience, measured against the Clinical Process Engineering Framework.|Ufanisi, usalama na uzoefu usio na vikwazo kwa mgonjwa, ukipimwa dhidi ya Mfumo wa Uhandisi wa Michakato ya Kliniki.",
+ s9:"Backend integration|Muunganisho na mifumo ya nyuma",s9s:"Connect your Electronic Health Management System as the real-time data feeder.|Unganisha Mfumo wako wa Kielektroniki wa Usimamizi wa Afya kama chanzo cha data cha wakati halisi.",
+ wait:"waiting|wanasubiri",avg:"avg. wait|wastani",min:"min|dak",hrs:"hrs|saa",load:"Load|Mzigo",q:"queued|foleni",
+ qd:"in queue|foleni",tt:"Target|Lengo",ta:"Actual|Halisi",aff:"Affected|Walioathirika",stuck:"stuck|imekwama",
+ ov:"Overloaded|Amezidiwa",bz:"Busy|Shughuli nyingi",nm:"Normal|Kawaida",
+ pk:"Peak hours today|Saa za msongamano leo",bd:"Busiest days|Siku zenye shughuli nyingi",mp:"Morning peak|Kilele cha asubuhi",ep:"Evening peak|Kilele cha jioni",
+ gp:"Doctor scheduling gaps|Mapengo ya ratiba ya madaktari",ro:"Duty roster|Ratiba ya zamu",stn:"Station|Kituo",
+ sh1:"Morning 06–14|Asubuhi 06–14",sh2:"Afternoon 14–22|Mchana 14–22",sh3:"Night 22–06|Usiku 22–06",
+ ontg:"On target|Sawa na lengo",dly:"Delayed|Imechelewa",wat:"Watch|Angalia",
+ c1:"Patient|Mgonjwa",c2:"Department|Idara",c3:"Service|Huduma",c4:"Status|Hali",c5:"Owned by|Anayehusika",c6:"Elapsed|Muda",all:"All|Zote",
+ fl:"flows on target|mtiririko uko sawa",ft:"Demo data. Connect your hospital systems for live figures.|Data ya mfano. Unganisha mifumo ya hospitali kupata takwimu halisi.",
+ url:"Server base URL|Anwani ya seva",tk:"API token (kept in this page only)|Tokeni ya API (inabaki kwenye ukurasa huu tu)",
+ tst:"Test connection|Jaribu muunganisho",go:"Start live feed|Anza data ya moja kwa moja",stp:"Stop live feed|Simamisha data",
+ ct:"Feeds these data blocks|Inalisha data hizi",pl:"Expected snapshot (JSON), polled every 5 s from|Muundo wa data (JSON), huchukuliwa kila sekunde 5 kutoka",
+ ns:"Use HTTPS, enable CORS on your server, or route through your own backend proxy.|Tumia HTTPS, wezesha CORS kwenye seva yako, au tumia seva yako ya kati."};
+const D={opd:"OPD|OPD",lab:"Laboratory|Maabara",rad:"Radiology|Radiolojia",pha:"Pharmacy|Duka la Dawa",bil:"Billing|Malipo",thr:"Theatre|Chumba cha Upasuaji",phy:"Physiotherapy|Tiba ya Viungo"};
+const SG={reg:"Registration|Usajili",vit:"Triage / Vitals|Triage / Vipimo vya Awali",con:"Consultation|Uchunguzi wa Daktari",bil:"Billing|Malipo",dis:"Discharge|Kuruhusiwa"};
+const O={reg:"Registration Desk|Dawati la Usajili",tri:"Triage Nurse|Muuguzi wa Triage",doc:"Doctor|Daktari",lab:"Lab Technician|Fundi wa Maabara",rad:"Radiology Technician|Fundi wa Radiolojia",sur:"Surgeon|Daktari wa Upasuaji",phy:"Physiotherapist|Mtaalamu wa Tiba ya Viungo",cas:"Cashier|Mtunza Fedha",pha:"Pharmacist|Mfamasia"};
+const SS={w:"Waiting|Anasubiri",p:"In progress|Inaendelea",c:"Completed|Imekamilika"},SC={w:"--a",p:"--t",c:"--g"};
+const R={sum:"Discharge summary pending|Muhtasari unasubiri",pha:"Pharmacy clearance pending|Kibali cha dawa kinasubiri",bil:"Billing approval pending|Uidhinishaji wa malipo unasubiri",ins:"Insurance verification pending|Uhakiki wa bima unasubiri"};
+const ST=[["all","Overview|Vituo vyote","all"],["front","Front Desk|Mapokezi","opd"],["nurs","Nursing Station|Kituo cha Wauguzi","opd"],["or","Operation Room|Chumba cha Upasuaji","thr"],["adm","Administration|Utawala","all"],["rad","Radiology|Radiolojia","rad"],["pha","Pharmacy|Duka la Dawa","pha"]];
+const IN={front:"Registration and billing queues first, where arrivals stall before reaching a doctor.|Foleni za usajili na malipo kwanza, mahali wagonjwa hukwama kabla ya kumwona daktari.",nurs:"Triage and vitals flow, with any patient waiting past a safe limit flagged.|Mtiririko wa triage na vipimo vya awali, mgonjwa aliyesubiri kupita kiasi huonyeshwa.",or:"Theatre lists, pre-op readiness and recovery hand-off.|Orodha za upasuaji, maandalizi na makabidhiano ya ahueni.",adm:"The hospital-wide view: load, bottlenecks, discharge delays and staffing gaps.|Mwonekano wa hospitali nzima: mzigo, vikwazo, ucheleweshaji wa kuruhusiwa na mapengo ya wafanyakazi.",rad:"Imaging queue depth against target TAT, and who is waiting.|Kina cha foleni ya picha dhidi ya muda wa lengo, na nani anasubiri.",pha:"Dispensing queue and discharge clearances, so nobody leaves without medicine.|Foleni ya utoaji dawa na vibali vya kuruhusiwa, ili hakuna anayeondoka bila dawa."};
+const F=[["pat","Patients|Wagonjwa","Door-to-triage|Kuwasili hadi triage",5,"min",0],["fam","Family & Attendants|Familia na Wasaidizi","Family status update|Taarifa kwa familia",15,"min",0],["doc","Doctors & Providers|Madaktari na Watoa Huduma","Exam room turnover|Kubadilisha chumba cha uchunguzi",7,"min",0],["med","Medications|Dawa","STAT first-dose delivery|Kufikisha dozi ya kwanza ya dharura",15,"min",0],["sup","Supplies|Vifaa Tumizi","Expired-stock waste|Upotevu wa vifaa vilivyoisha muda",0.5,"%",1],["eq","Equipment|Vifaa Tiba","CSSD turnaround|Muda wa CSSD",3,"hrs",0],["inf","Information|Taarifa","Critical-value read-back|Kuthibitisha majibu hatari",15,"min",0]];
+const T=[["Radiology X-Ray|Radiolojia X-Ray",30,38],["Radiology CT / MRI|Radiolojia CT / MRI",75,92],["Laboratory|Maabara",45,64],["Physiotherapy session|Kipindi cha tiba ya viungo",45,50],["Discharge summary produced|Muhtasari wa kuruhusiwa umetolewa",60,110],["Pharmacy clearance|Kibali cha dawa",20,35],["Billing approval|Uidhinishaji wa malipo",30,58],["Insurance verification|Uhakiki wa bima",90,180]];
+const S={
+opd:[{stage:"reg",waiting:14,wait:12,loc:"Front Desk 1–3"},{stage:"vit",waiting:9,wait:8,loc:"Triage Bay"},{stage:"con",waiting:21,wait:34,loc:"Rooms 1–6"},{stage:"bil",waiting:11,wait:15,loc:"Billing 1–2"}],
+doctors:[["Dr. Amina Mwakalinga","General Medicine|Tiba ya Jumla",9,92],["Dr. Juma Sadick","Orthopedics|Mifupa",10,96],["Dr. Fatma Ngowi","OB-GYN|Uzazi",7,78],["Dr. Hamisi Mrema","Surgery Pre-Op|Upasuaji (Kabla)",8,85],["Dr. Peter Shayo","ENT|Masikio, Pua, Koo",6,68],["Dr. Elias Komba","Pediatrics|Watoto",4,55],["Dr. Grace Mmbaga","Internal Medicine|Magonjwa ya Ndani",3,40],["Dr. Salma Iddi","Dental|Meno",2,30]].map(([name,dept,waiting,load])=>({name,dept,waiting,load})),
+diag:[{service:"CT Scan",depth:8,target:60,actual:95,affected:["Mzee Kessy #OPD1042","Rehema Chuma #OPD1055"]},{service:"MRI",depth:3,target:90,actual:88,affected:["Faraja Mushi #OPD1073"]},{service:"X-Ray",depth:5,target:30,actual:38,affected:["Baraka Ngassa #OPD1061"]},{service:"Ultrasound",depth:6,target:40,actual:52,affected:["Neema Urio #OPD1048","Said Mfinanga #OPD1070"]},{service:"Full Blood Count|Hesabu Kamili ya Damu",depth:14,target:45,actual:70,affected:["Halima Njau #OPD1039","John Massawe #OPD1052","Zainab Kileo #OPD1066"]},{service:"Urinalysis|Kipimo cha Mkojo",depth:9,target:20,actual:26,affected:["Godfrey Temba #OPD1058"]}],
+discharges:[["Anna Kimaro #IPD0231","sum",4.5],["Costantine Mollel #IPD0219","pha",2],["Devotha Massawe #IPD0244","bil",6.5],["Emmanuel Lyimo #IPD0208","ins",9],["Furaha Ndosi #IPD0250","sum",1.5],["George Swai #IPD0212","bil",3]].map(([patient,reason,hours])=>({patient,reason,hours})),
+hours:[14,52,75,64,40,30,28,26,30,38,48,66,58,36,22,14],days:[["Mon|Jtatu",214],["Tue|Jnne",178],["Wed|Jtano",165],["Thu|Alh",171],["Fri|Ijm",196],["Sat|Jmosi",132],["Sun|Jpili",88]],
+gaps:[["Pediatrics|Watoto","Wed|Jtano","11:00–13:00","No doctor assigned|Hakuna daktari aliyepangwa"],["ENT|Masikio, Pua, Koo","Sat|Jmosi","08:00–10:00","Overlaps ward rounds|Anagongana na ziara za wodi"],["OB-GYN|Uzazi","Mon|Jtatu","14:00–16:00","Locum cover only|Daktari wa muda tu"]],
+roster:[["Front Desk|Mapokezi",4,3,1],["Nursing / Triage|Uuguzi / Triage",6,5,3],["Radiology|Radiolojia",3,2,1],["Laboratory|Maabara",4,3,1],["Pharmacy|Duka la Dawa",3,3,1],["Billing|Malipo",3,2,1],["Theatre|Chumba cha Upasuaji",5,4,2]],
+queue:[["OPD1042","opd","reg","reg","c",4],["OPD1055","opd","vit","tri","p",6],["OPD1061","opd","con","doc","w",22],["OPD1048","opd","con","doc","p",14],["OPD1070","opd","bil","cas","w",9],["OPD1039","lab","Full Blood Count|Hesabu Kamili ya Damu","lab","p",41],["OPD1052","lab","Full Blood Count|Hesabu Kamili ya Damu","lab","w",58],["OPD1058","lab","Urinalysis|Kipimo cha Mkojo","lab","c",3],["OPD1073","rad","MRI","rad","p",61],["OPD1042B","rad","CT Scan","rad","w",72],["OPD1080","pha","dis","pha","w",12],["IPD0219","pha","dis","pha","p",5],["IPD0231","bil","dis","cas","w",31],["IPD0301","thr","Elective surgery|Upasuaji wa kupanga","sur","p",47],["IPD0302","thr","Pre-op prep|Maandalizi kabla ya upasuaji","sur","w",15],["IPD0288","phy","Post-op session|Kipindi baada ya upasuaji","phy","w",9]].map(([id,dept,service,owner,status,elapsed])=>({id,dept,service,owner,status,elapsed})),
+fv:{pat:4.2,fam:12,doc:8.1,med:13,sup:0.3,eq:3.4,inf:11}};
+const sec=(t,s,b)=>`<section class="sec"><h2 class="h">${p(U[t])}</h2><p class="sub">${p(U[s])}</p>${b}</section>`;
+const sc=l=>l>=90?["bad",U.ov]:l>=65?["wn",U.bz]:["ok",U.nm];
+const mx=(a,f,t)=>{let b=f;for(let i=f;i<=t;i++)if(a[i]>a[b])b=i;return b+6+":00"};
+const bars=(v,l,th)=>{const m=Math.max(...v,1);return`<div class="bars">${v.map((x,i)=>`<div title="${e(x)}"><i style="height:${x/m*100}%;background:var(${x>=th?"--a":"--t"})"></i>${l[i]}</div>`).join("")}</div>`};
+function render(){
+ document.documentElement.lang=lg?"sw":"en";$("lang").textContent=lg?"EN":"SW";$("by").textContent=p(U.by);$("lv").textContent=p(U.live);$("ft").textContent=p(U.ft);
+ $("st").innerHTML=ST.map(s=>`<button class="chip ${st==s[0]?"on":""}" data-s="${s[0]}">${p(s[1])}</button>`).join("");
+ const wt=S.opd.reduce((a,x)=>a+x.waiting,0),ov=S.doctors.filter(d=>d.load>=90).length,du=S.diag.filter(d=>d.actual>d.target).length,fo=F.filter(f=>f[5]?S.fv[f[0]]<f[3]:S.fv[f[0]]<=f[3]).length;
+ const K=[[wt,"k1","tl"],[ov,"k2","bad"],[du,"k3","wn"],[S.discharges.length,"k4","bad"]];
+ let h=`<div class="g" style="margin-top:18px">${K.map(k=>`<div class="c"><div class="big m ${k[2]}">${e(k[0])}</div><small>${p(U[k[1]])}</small></div>`).join("")}</div>`;
+ if(IN[st])h+=`<div class="ban">${p(IN[st])}</div>`;
+ h+=sec("s1","s1s",`<div class="g">${S.opd.map(o=>`<div class="c"><div class="big m ${o.wait>25?"wn":"tl"}">${e(o.waiting)}</div><b>${p(SG[o.stage]||o.stage)}</b> · ${p(U.wait)}<br><small>${e(o.wait)} ${p(U.min)} ${p(U.avg)} · ${e(o.loc)}</small></div>`).join("")}</div>`);
+ h+=sec("s2","s2s",`<div class="g">${S.doctors.map(d=>{const[c,l]=sc(d.load);return`<div class="c ${c=="bad"?"bd":""}"><b>${e(d.name)}</b><br><small>${p(d.dept)}</small><div class="bar2"><i style="width:${e(d.load)}%;background:var(--${c=="bad"?"r":c=="wn"?"a":"g"})"></i></div><span class="m ${c}">${p(U.load)} ${e(d.load)}% · ${p(l)}</span><br><small>${e(d.waiting)} ${p(U.q)}</small></div>`}).join("")}</div>`);
+ h+=sec("s3","s3s",`<div class="g">${S.diag.map(d=>{const o=d.actual>d.target;return`<div class="c ${o?"bd":""}"><b>${p(d.service)}</b> <span class="pill ${o?"bad":"ok"}">${e(d.depth)} ${p(U.qd)}</span><div class="m" style="margin:8px 0">${p(U.tt)} ${e(d.target)}${p(U.min)} · <span class="${o?"bad":"ok"}">${p(U.ta)} ${e(d.actual)}${p(U.min)}</span></div><small>${p(U.aff)}: ${d.affected.map(e).join(", ")}</small></div>`}).join("")}</div>`);
+ h+=sec("s4","s4s",`<div class="box">${S.discharges.map(d=>`<div class="li"><div><b>${e(d.patient)}</b><br><small>${p(R[d.reason]||d.reason)}</small></div><span class="m ${d.hours>=6?"bad":"wn"}">${p(U.stuck)} ${e(d.hours)} ${p(U.hrs)}</span></div>`).join("")}</div>`);
+ h+=sec("s5","s5s",`<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="c"><b>${p(U.pk)}</b><div style="margin:8px 0" class="m"><span class="wn">${p(U.mp)} ${mx(S.hours,0,5)}</span> · <span class="wn">${p(U.ep)} ${mx(S.hours,6,15)}</span></div>${bars(S.hours,S.hours.map((_,i)=>i+6),60)}</div><div class="c"><b>${p(U.bd)}</b><div style="margin-top:28px">${bars(S.days.map(d=>d[1]),S.days.map(d=>p(d[0])),190)}</div></div></div>
+ <div class="box" style="margin-top:10px"><div class="li"><b>${p(U.gp)}</b></div>${S.gaps.map(g=>`<div class="li"><span>${p(g[0])} · <span class="m mu">${p(g[1])} ${e(g[2])}</span></span><small>${p(g[3])}</small></div>`).join("")}</div>
+ <div class="tw" style="margin-top:10px"><table><thead><tr><th>${p(U.stn)}</th><th>${p(U.sh1)}</th><th>${p(U.sh2)}</th><th>${p(U.sh3)}</th></tr></thead><tbody>${S.roster.map(r=>`<tr><td>${p(r[0])}</td><td class="m tl">${r[1]}</td><td class="m tl">${r[2]}</td><td class="m ${r[3]<2?"wn":"tl"}">${r[3]}</td></tr>`).join("")}</tbody></table></div>`);
+ h+=sec("s6","s6s",`<div class="box">${T.map(t=>{const d=t[2]-t[1];return`<div class="li"><span>${p(t[0])}</span><span class="m mu">${p(U.tt)} ${t[1]}${p(U.min)} · ${p(U.ta)} ${t[2]}${p(U.min)}</span><span class="pill ${d>0?"bad":"ok"}">${d>0?"+"+d+" "+p(U.min)+" · "+p(U.dly):p(U.ontg)}</span></div>`}).join("")}</div>`);
+ const qq=S.queue.filter(q=>dp=="all"||q.dept==dp);
+ h+=sec("s7","s7s",`<div class="row">${["all",...Object.keys(D)].map(k=>`<button class="chip ${dp==k?"on":""}" data-d="${k}">${p(k=="all"?U.all:D[k])}</button>`).join("")}</div><div class="tw"><table><thead><tr>${["c1","c2","c3","c4","c5","c6"].map(c=>`<th>${p(U[c])}</th>`).join("")}</tr></thead><tbody>${qq.map(q=>`<tr><td class="m">#${e(q.id)}</td><td>${p(D[q.dept]||q.dept)}</td><td>${p(SG[q.service]||q.service)}</td><td style="color:var(${SC[q.status]})">● ${p(SS[q.status]||q.status)}</td><td class="mu">${p(O[q.owner]||q.owner)}</td><td class="m ${q.elapsed>45?"bad":q.elapsed>20?"wn":"mu"}">${e(q.elapsed)} ${p(U.min)}</td></tr>`).join("")}</tbody></table></div>`);
+ h+=sec("s8","s8s",`<p class="m ${fo<7?"wn":"ok"}" style="margin:-6px 0 12px">${fo}/7 ${p(U.fl)}</p><div class="g">${F.map(f=>{const v=S.fv[f[0]],ok=f[5]?v<f[3]:v<=f[3];return`<div class="c ${ok?"":"bd"}"><small class="m">${f[0].toUpperCase()}</small><br><b class="h">${p(f[1])}</b><br><small>${p(f[2])}</small><div class="big m ${ok?"ok":"wn"}">${e(v)}<small> ${f[4]}</small></div><span class="pill ${ok?"ok":"wn"}">${p(U.tt)} ${f[5]?"&lt;":"≤"}${f[3]} ${f[4]} · ${p(ok?U.ontg:U.wat)}</span></div>`}).join("")}</div>`);
+ $("dyn").innerHTML=h;
+}
+const CN=[["HIS / EMR","opd · discharges · queue"],["LIS","diag · queue"],["RIS / PACS","diag · queue"],["Pharmacy|Duka la Dawa","queue · discharges"],["Billing / NHIF|Malipo / NHIF","queue · discharges"],["HR Roster|Ratiba ya Zamu","doctors"],["CMMS","flows"]];
+const SMP=`GET {base}/api/v1/hmtz/snapshot\nAuthorization: Bearer <token>\n\n{\n "opd":[{"stage":"con","waiting":21,"wait":34,"loc":"Rooms 1-6"}],\n "doctors":[{"name":"Dr. A","dept":"OPD","waiting":9,"load":92}],\n "diag":[{"service":"CT Scan","depth":8,"target":60,"actual":95,"affected":["#OPD1042"]}],\n "discharges":[{"patient":"A. K. #IPD0231","reason":"sum","hours":4.5}],\n "queue":[{"id":"OPD1042","dept":"rad","service":"CT Scan","owner":"rad","status":"w","elapsed":72}],\n "flows":{"pat":4.2,"med":13}\n}\n\n// or push from your own script:\nHMTZ.ingest({ queue:[...], flows:{...} })`;
+function rI(){
+ $("int").innerHTML=sec("s9","s9s",`<div class="g">${CN.map(c=>`<div class="c"><b>${p(c[0])}</b><br><small>${p(U.ct)}: <span class="m tl">${c[1]}</span></small></div>`).join("")}</div>
+ <div class="box" style="padding:14px;margin-top:10px"><div class="g"><label>${p(U.url)}<input id="iu" placeholder="https://ehms.hospital.go.tz" value="${e(url)}"></label><label>${p(U.tk)}<input id="it" type="password" value="${e(tok)}"></label></div>
+ <p class="row" style="margin:12px 0 0"><button class="btn" id="tb">${p(U.tst)}</button><button class="btn" id="lb">${p(live?U.stp:U.go)}</button></p><p class="m" id="im" style="margin:6px 0 0">${e(msg)}</p><p><small>${p(U.ns)}</small></p>
+ <small>${p(U.pl)} {base}</small><pre id="sm"></pre></div>`);
+ $("sm").textContent=SMP;$("iu").oninput=x=>url=x.target.value.trim().replace(/\/$/,"");$("it").oninput=x=>tok=x.target.value;
+ $("tb").onclick=()=>pull(true);$("lb").onclick=()=>{live=!live;clearInterval(tm);if(live){pull(true);tm=setInterval(pull,5000)}else msg="";rI()};
+}
+function ingest(d){if(!d||typeof d!="object")return;for(const k of["opd","doctors","diag","discharges","queue"])if(Array.isArray(d[k]))S[k]=d[k];if(d.flows&&typeof d.flows=="object")Object.assign(S.fv,d.flows);render()}
+async function pull(t){try{if(!/^https?:\/\//.test(url))throw Error("URL");const r=await fetch(url+"/api/v1/hmtz/snapshot",{headers:{Authorization:"Bearer "+tok,Accept:"application/json"}});if(!r.ok)throw Error("HTTP "+r.status);ingest(await r.json());msg="✓ OK "+new Date().toLocaleTimeString()}catch(x){msg="✗ "+x.message}$("im")&&($("im").textContent=msg)}
+window.HMTZ={ingest};
+document.addEventListener("click",x=>{const b=x.target.closest("[data-s],[data-d]");if(!b)return;if(b.dataset.s){st=b.dataset.s;dp=ST.find(s=>s[0]==st)[2];render();if(st!="all")$("dyn").querySelectorAll("section")[6].scrollIntoView({behavior:"smooth"})}else{dp=b.dataset.d;render()}});
+$("lang").onclick=()=>{lg^=1;render();rI()};
+setInterval(()=>{if(live)return;const q=S.queue[Math.random()*S.queue.length|0];if(q.status=="w"){q.status="p";q.elapsed=1}else if(q.status=="p"){q.elapsed+=1+(Math.random()*4|0);if(Math.random()>.6)q.status="c"}else q.elapsed++;const o=S.opd[Math.random()*4|0];o.waiting=Math.max(3,o.waiting+(Math.random()>.5?1:-1));for(const k in S.fv)S.fv[k]=Math.max(.1,+(S.fv[k]*(1+(Math.random()-.5)*.08)).toFixed(1));render()},3500);
+render();rI();
+</script>
+</body>
+</html>
